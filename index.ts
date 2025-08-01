@@ -24,10 +24,17 @@ Bun.serve({
             // make sure if this is an image
             const contentType = response.headers.get("content-type")
             if (!contentType?.startsWith("image/")) {
-                return new Response(null, {
-                    status: 400,
-                    statusText: "Not an image",
-                })
+                // check if this file is too large (3MB)
+                const contentLength = response.headers.get("content-length")
+                if (contentLength && parseInt(contentLength) > 1024 * 1024 * 3) {
+                    return new Response(null, {
+                        status: 400,
+                        statusText: "File is too large",
+                    })
+                }
+
+                // return the original response
+                return response;
             }
 
             // compress the image to WebP format
